@@ -1,0 +1,21 @@
+{
+  "name": "standup-bot",
+  "version": "0.1.0",
+  "description": "Zoom standup bot: tracks who has gone, shows it on the bot's screen share, takes commands from the meeting chat.",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "join": "node scripts/join.js",
+    "pause": "node scripts/schedule.js pause",
+    "resume": "node scripts/schedule.js resume",
+    "skip-today": "node scripts/schedule.js skip-today",
+    "unskip": "node scripts/schedule.js unskip",
+    "schedule-status": "node scripts/schedule.js status",
+    "test": "node --test \"test/*.test.js\"",
+    "guests": "node scripts/guests.js"
+  }
+}

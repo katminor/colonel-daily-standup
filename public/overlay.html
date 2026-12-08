@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Daily</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  @font-face { font-family: "KatSans"; src: url("/assets/fonts/KatSans-Regular.ttf") format("truetype"); }
+
+  :root {
+    --brown: #9a6449; --tan: #d79c7c; --cream: #f7edba; --plum: #3e2136; --ink: #1f0f1d;
+    --scale: .535;            /* artwork is drawn ~1.87x bigger than it appears on the 1920x1080 stage */
+    --row: 88px;              /* one name row, in artwork pixels */
+    --handle-x: 18;           /* distance from a scroll's edge to an ornament's edge, in artwork pixels (unitless) */
+    --art-h: 764px;           /* column height, set in layout(): the black outline of the artwork, top to bottom */
+    --ease: cubic-bezier(.65, 0, .35, 1);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: var(--brown); }
+  body { font-family: "KatSans", system-ui, sans-serif; }
+
+  #stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+  /* a 2px dot that flips between two almost identical browns, so the page keeps repainting and the shared video keeps flowing */
+  #heartbeat { position: absolute; left: 0; bottom: 0; width: 2px; height: 2px; animation: beat .25s steps(1) infinite; }
+  @keyframes beat { 0% { background: #9a6449; } 50% { background: #9b6549; } }
+  #border { position: absolute; left: 0; top: 0; }
+  #border .run { position: absolute; display: flex; justify-content: space-between; align-items: center; }
+  #border img { display: block; flex: none; }
+  #art { position: absolute; left: 0; top: 0; } /* position and size are set in layout() */
+
+  .col { position: absolute; top: var(--col-top, 30px); width: calc(569px * var(--scale)); height: var(--art-h); display: flex; flex-direction: column; gap: var(--scroll-gap, 22px); }
+  #colA { left: var(--colA-x, 24px); } #colB { left: var(--colB-x, 349px); } #colC { left: var(--colC-x, 1266px); } #colD { left: var(--colD-x, 1591px); }
+
+  /* ---------- a scroll, drawn in artwork pixels then shrunk with zoom ---------- */
+  .scroll { zoom: var(--scale); width: 569px; position: relative; flex: none; --h: 200px; }
+  .rod { position: relative; height: 97px; }
+  .rod img { display: block; width: 569px; height: auto; }
+  .rod.top { z-index: 4; }
+  .title { position: absolute; left: 104px; right: 104px; top: 0; height: 97px; display: flex; align-items: center; justify-content: center;
+    font-size: var(--title-size, 60px); letter-spacing: 1px; white-space: nowrap; color: var(--c); }
+  .title span { display: block; }
+  .rod.bottom { z-index: 3; margin-top: -30px; transition: margin-top .9s var(--ease); transform: rotate(180deg); } /* turned around (not mirrored), so its edges stay parallel to the title rod's */
+
+  .paperwrap { margin-top: -22px; height: var(--h); overflow: hidden; z-index: 1; position: relative; transition: height .9s var(--ease); }
+  .paper { width: 392px; margin: 0 auto; height: var(--h); transition: transform .9s var(--ease);
+    border: solid transparent; border-width: 22px 16px; border-image: url("/assets/graphics/paper.png") 22 16 fill / 22px 16px stretch;
+    padding: 14px 0 0; }
+  .scroll[data-done="1"] .paperwrap { height: 0; }
+  .scroll[data-done="1"] .paper { transform: translateY(-100%); }
+  .scroll[data-done="1"] .rod.bottom { margin-top: var(--closed-m, 8px); }
+
+  /* ---------- ornaments hanging under the last scroll of a column, one under each handle ---------- */
+  .hang { flex: 1 1 0; min-height: 0; position: relative; margin-top: -14px; }
+  .hang .orn { position: absolute; top: 0; bottom: 0; }
+  .hang .orn.l { left: calc(var(--handle-x) * var(--scale) * 1px); }
+  .hang .orn.r { right: calc(var(--handle-x) * var(--scale) * 1px); }
+  .stack { zoom: var(--scale); position: relative; width: 27px; }
+  .stack i { position: absolute; left: 0; width: 27px; background: url("/assets/graphics/ornament.png") no-repeat; }
+
+  ul { list-style: none; margin: 0; padding: 0; }
+  li { height: var(--row); display: flex; align-items: flex-end; gap: 22px; padding: 0 0 18px 34px; font-size: var(--name-size, 61px); line-height: 1; color: var(--plum); white-space: nowrap; }
+  .box { flex: none; width: 36px; height: 38px; background: url("/assets/graphics/box-empty.png") left bottom / 35px 31px no-repeat; margin-bottom: 14px; }
+  li.speaking .box { background-image: url("/assets/graphics/box-crown.png"); transform: translateY(5px) scale(1.4); transform-origin: center bottom; } /* grows from its middle (stays centred sideways), then sits 5px lower so it is centred on the letters, not above them */
+  li.speaking .name { color: #35859d; } /* whoever holds the crown: blue crown box and blue name */
+  li.gone .box { background-image: url("/assets/graphics/box-checked.png"); background-size: 36px 38px; }
+  .name { position: relative; }
+  /* the cross-out is the ornament's line turned sideways and stretched over the name */
+  li.gone .name::after { content: ""; position: absolute; left: -10px; right: -10px; top: 44%; height: 24px; transform: translateY(-50%) rotate(-1.2deg);
+    background: url("/assets/graphics/strike.png") center / 100% 100% no-repeat; }
+
+  .banner { position: absolute; left: 0; right: 0; bottom: 36px; display: none; justify-content: center; }
+  .banner span { background: var(--plum); color: var(--cream); font-size: 46px; padding: 8px 34px 12px; border-radius: 22px; border: 5px solid var(--ink); }
+  body[data-paused="1"] #paused { display: flex; }
+  body[data-ended="1"] #stage { opacity: .5; }
+</style>
+</head>
+<body data-paused="0">
+  <div id="stage">
+    <div id="heartbeat"></div>
+    <div id="border"><div class="run" id="borderL"></div><div class="run" id="borderR"></div></div>
+    <img id="art" src="/assets/graphics/art-the-daily.png" alt="The Daily">
+    <div class="col" id="colA"></div><div class="col" id="colB"></div>
+    <div class="col" id="colC"></div><div class="col" id="colD"></div>
+    <div class="banner" id="paused"><span>Paused</span></div>
+  </div>
+
+<script>
+  // Which column and colour each team gets. Teams not on the call simply don't appear.
+  const TEAMS = {
+    'epd':              { title: 'EPD',              col: 'colA', rod: 'green',    ink: '#647d35' },
+    'the-office':       { title: 'The Office',       col: 'colB', rod: 'green',    ink: '#647d35' },
+    'marketing':        { title: 'Marketing',        col: 'colB', rod: 'blue',     ink: '#35859e' },
+    'sales':            { title: 'Sales',            col: 'colC', rod: 'red',      ink: '#9b303b' },
+    'revops':           { title: 'RevOps',           col: 'colC', rod: 'lavender', ink: '#6a6e9a' },
+    'customer-success': { title: 'Customer Success', col: 'colD', rod: 'purple',   ink: '#70377f' },
+    'leadership':       { title: 'Leadership',       col: 'colD', rod: 'orange',   ink: '#cc7418' },
+  };
+  const ORDER = Object.keys(TEAMS);
+  // The look of the screen. Percentages are relative to the original artwork; the px values are on the 1920x1080 stage.
+  const DEFAULTS = {
+    illustrationSize: 113, // % the artwork (the columns still start/end at its black outline)
+    scrollSize: 95,        // % scrolls, rods and ornaments
+    nameSize: 85,          // % the names (100 = the original size)
+    titleSize: 100,        // % the team names on the rods
+    nameSpacing: 107,      // % the height of each name row
+    artSpace: 32,          // px between the columns and the artwork
+    columnSpace: 12,       // px between the two columns on the same side
+    scrollSpace: 24,       // px between scrolls stacked in a column
+    edgeSpace: 32,         // px between the columns and the edge of the screen
+    shiftY: -21,           // px move everything up (-) or down (+)
+    borderSize: 100,       // % the divider ornaments along the top
+    borderSpace: 24,       // px smallest gap between top-border ornaments
+    borderOffset: 76,      // px the top border sits above the scrolls
+    borderClear: 24,       // px between the top border and the sun above the artwork
+  };
+  let S = { ...DEFAULTS };
+  let ROW = 88;              // height of one name row, in artwork pixels (see applySettings)
+  let ART = null;            // art.json from scripts/prepare-assets.py
+  let lastView = null;
+  const scrolls = new Map(); // slug -> element
+  let rodInfo = {};          // per-colour measurements from scripts/prepare-assets.py
+  const WRAP_TOP = 22, TOP_ROD = 97, CLOSED_OVERLAP = 4;
+  const TALLEST_ROWS = 14; // EPD, the longest list
+  let ornament = null;       // piece layout from scripts/prepare-assets.py
+
+  function fitStage() {
+    const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+    const st = document.getElementById('stage');
+    st.style.transform = `scale(${s})`;
+    document.body.style.paddingLeft = ''; // stage is anchored top-left; centre any spare space
+    st.style.left = (innerWidth - 1920 * s) / 2 + 'px';
+    st.style.top = (innerHeight - 1080 * s) / 2 + 'px';
+  }
+  addEventListener('resize', fitStage); fitStage();
+
+  // Lay out the stage around the artwork. At the default sizes two things hold at once:
+  //   - the whole artwork (including the pale decoration) fits between the two pairs of columns, and
+  //   - the black outline is exactly as tall as the longest scroll (a full EPD list), so scrolls and ornaments
+  //     run from the top of the outline to the bottom of it.
+  // The sliders then scale the artwork and the scrolls independently from that starting point.
+  const DEFAULT_SCALE = 0.535;
+  function layout() {
+    if (!ART) return;
+    const root = document.documentElement.style;
+    const margin = S.edgeSpace, gap = S.columnSpace, clear = S.artSpace;
+    const o = ART.outline, outlineH = o.bottom - o.top;
+    const tallestScroll = 2 * TOP_ROD + TALLEST_ROWS * ROW + 54 - 22 - 30; // artwork pixels
+    const ratio = tallestScroll / outlineH;                                  // artwork scale per scroll scale
+    const fit = 2 * (960 - margin - gap - clear) / (ratio * ART.width + 4 * 569);
+    const base = Math.min(DEFAULT_SCALE, fit, (1080 - 2 * margin) / (ratio * ART.height));
+    const scale = base * S.scrollSize / 100;
+    const k = ratio * base * S.illustrationSize / 100;
+    const colW = 569 * scale;
+    const top = (1080 - ART.height * k) / 2 + S.shiftY;
+    const img = document.getElementById('art');
+    Object.assign(img.style, { left: 960 - (o.left + o.right) / 2 * k + 'px', top: top + 'px', width: ART.width * k + 'px', height: ART.height * k + 'px' });
+    root.setProperty('--scale', scale);
+    root.setProperty('--col-top', top + o.top * k + 'px');
+    root.setProperty('--art-h', outlineH * k + 'px');
+    root.setProperty('--colA-x', margin + 'px');
+    root.setProperty('--colB-x', margin + colW + gap + 'px');
+    root.setProperty('--colD-x', 1920 - margin - colW + 'px');
+    root.setProperty('--colC-x', 1920 - margin - 2 * colW - gap + 'px');
+    layoutBorder(top + o.top * k, parseFloat(img.style.left), k);
+  }
+
+  // A row of the divider ornament (lying down) along the top, left and right of the sun. Only whole pieces, never
+  // stretched; they are spread out so the row starts at the screen edge and ends at the sun.
+  function layoutBorder(columnTop, artLeft, k) {
+    if (!ART?.crown || !ornament) return;
+    const unit = 0.36 * S.borderSize / 100;                 // stage pixels per artwork pixel
+    const w = ornament.height * unit, h = ornament.width * unit;
+    const y = columnTop - S.borderOffset - h / 2;
+    const sunLeft = artLeft + ART.crown.left * k - S.borderClear;
+    const sunRight = artLeft + ART.crown.right * k + S.borderClear;
+    const sides = [['borderL', S.edgeSpace, sunLeft], ['borderR', sunRight, 1920 - S.edgeSpace]];
+    for (const [id, from, to] of sides) {
+      const run = document.getElementById(id);
+      const length = Math.max(0, to - from);
+      const count = Math.max(0, Math.floor((length + S.borderSpace) / (w + S.borderSpace)));
+      Object.assign(run.style, { left: from + 'px', top: y + 'px', width: length + 'px', height: h + 'px', justifyContent: count === 1 ? 'center' : 'space-between' });
+      run.replaceChildren(...Array.from({ length: count }, () => {
+        const img = document.createElement('img');
+        img.src = '/assets/graphics/ornament-h.png';
+        img.style.cssText = `width:${w}px;height:${h}px`;
+        return img;
+      }));
+    }
+  }
+
+  function applySettings() {
+    const root = document.documentElement.style;
+    ROW = 88 * S.nameSpacing / 100;
+    root.setProperty('--row', ROW + 'px');
+    root.setProperty('--name-size', 66 * S.nameSize / 100 + 'px');
+    root.setProperty('--scroll-gap', S.scrollSpace + 'px');
+    layout();
+    sizeTitles();
+    if (lastView) render(lastView);
+    hangs.forEach(renderHang);
+  }
+
+  function makeScroll(team, index) {
+    const cfg = TEAMS[team.slug] ?? { col: 'colD', rod: 'blue', ink: '#35859e' };
+    const el = document.createElement('div');
+    el.className = 'scroll';
+    el.dataset.slug = team.slug;
+    el.style.setProperty('--c', cfg.ink);
+    // Where the bottom rod sits when the paper is rolled up, so its top edge lies flat against the title rod.
+    const offset = rodInfo[cfg.rod]?.closedOffset;
+    if (offset) el.style.setProperty('--closed-m', offset - (TOP_ROD - WRAP_TOP) - CLOSED_OVERLAP + 'px');
+    el.innerHTML = `
+      <div class="rod top"><img src="/assets/graphics/rod-${cfg.rod}.png" alt=""><div class="title"></div></div>
+      <div class="paperwrap"><div class="paper"><ul></ul></div></div>
+      <div class="rod bottom"><img src="/assets/graphics/rod-${cfg.rod}.png" alt=""></div>`;
+    el.querySelector('.title').innerHTML = '<span></span>';
+    el.querySelector('.title span').textContent = team.name;
+    return el;
+  }
+
+  // One font size for every title: the biggest that still fits the longest one (with room before the rod caps).
+  function sizeTitles() {
+    const probe = makeScroll({ slug: 'epd', name: '' }, 0);
+    probe.style.visibility = 'hidden';
+    probe.style.position = 'absolute';
+    document.getElementById('stage').appendChild(probe);
+    const title = probe.querySelector('.title');
+    const text = title.firstElementChild;
+    title.style.fontSize = '100px';
+    let size = 100;
+    for (const { title: name } of Object.values(TEAMS)) {
+      text.textContent = name;
+      size = Math.min(size, Math.floor(100 * title.clientWidth / text.offsetWidth));
+    }
+    probe.remove();
+    document.documentElement.style.setProperty('--title-size', Math.max(24, Math.min(size, 74)) * S.titleSize / 100 + 'px');
+  }
+
+  function renderTeam(el, team) {
+    el.dataset.done = team.closed ? '1' : '0';
+    // an empty team keeps a blank, one-row-high scroll
+    el.style.setProperty('--h', Math.max(1, team.people.length) * ROW + 54 + 'px');
+    const ul = el.querySelector('ul');
+    const existing = new Map([...ul.children].map((li) => [li.dataset.name, li]));
+    team.people.forEach((p, i) => {
+      let li = existing.get(p.name);
+      if (!li) {
+        li = document.createElement('li');
+        li.dataset.name = p.name;
+        li.innerHTML = '<span class="box"></span><span class="name"></span>';
+        li.querySelector('.name').textContent = p.name;
+      }
+      existing.delete(p.name);
+      li.className = p.current ? 'speaking' : p.gone ? 'gone' : '';
+      if (ul.children[i] !== li) ul.insertBefore(li, ul.children[i] ?? null);
+    });
+    existing.forEach((li) => li.remove());
+  }
+
+  // Fill `length` artwork pixels with the ornament without stretching it: whole pieces only, and a line may be
+  // trimmed at the end (a line looks the same however long). The ornament repeats if there is room for more.
+  function ornamentRuns(length) {
+    const runs = [];
+    for (let tile = 0; tile * ornament.height < length; tile++) {
+      for (const piece of ornament.pieces) {
+        const at = tile * ornament.height + piece.y;
+        if (at >= length) return runs;
+        if (at + piece.h <= length) runs.push({ src: piece.y, h: piece.h, at });
+        else {
+          if (piece.kind === 'line') runs.push({ src: piece.y, h: length - at, at });
+          return runs;
+        }
+      }
+    }
+    return runs;
+  }
+
+  function renderHang(hang) {
+    if (!ornament) return;
+    const scale = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--scale'));
+    const length = Math.max(0, hang.clientHeight) / scale;
+    for (const stack of hang.querySelectorAll('.stack')) {
+      stack.style.height = length + 'px';
+      stack.replaceChildren(...ornamentRuns(length).map((r) => {
+        const i = document.createElement('i');
+        i.style.cssText = `top:${r.at}px;height:${r.h}px;background-position:0 -${r.src}px`;
+        return i;
+      }));
+    }
+  }
+
+  const hangs = [...document.querySelectorAll('.col')].map((col) => {
+    const hang = document.createElement('div');
+    hang.className = 'hang';
+    hang.innerHTML = '<div class="orn l"><div class="stack"></div></div><div class="orn r"><div class="stack"></div></div>';
+    col.appendChild(hang);
+    new ResizeObserver(() => renderHang(hang)).observe(hang);
+    return hang;
+  });
+
+  function render(view) {
+    lastView = view;
+    document.body.dataset.paused = view.phase === 'paused' ? '1' : '0';
+    document.body.dataset.ended = view.ended ? '1' : '0';
+
+    const live = view.phase === 'idle' || view.phase === 'lobby' ? [] : view.teams;
+    const present = new Set(live.map((t) => t.slug));
+    for (const [slug, el] of scrolls) {
+      if (!present.has(slug)) { el.remove(); scrolls.delete(slug); }
+    }
+    live.slice().sort((a, b) => ORDER.indexOf(a.slug) - ORDER.indexOf(b.slug)).forEach((team) => {
+      let el = scrolls.get(team.slug);
+      if (!el) {
+        el = makeScroll(team, ORDER.indexOf(team.slug));
+        scrolls.set(team.slug, el);
+        document.getElementById(TEAMS[team.slug]?.col ?? 'colD').appendChild(el);
+      }
+      renderTeam(el, team);
+    });
+    // Keep each column in team order, with the hanging ornaments last. Only move an element that is out of place:
+    // re-inserting a scroll into the page cancels its roll-up/unroll animation.
+    document.querySelectorAll('.col').forEach((col) => {
+      const wanted = [...col.querySelectorAll('.scroll')].sort((a, b) => ORDER.indexOf(a.dataset.slug) - ORDER.indexOf(b.dataset.slug));
+      wanted.push(col.querySelector('.hang'));
+      wanted.forEach((el, i) => { if (col.children[i] !== el) col.insertBefore(el, col.children[i] ?? null); });
+      col.querySelector('.hang').style.display = col.querySelector('.scroll') ? '' : 'none';
+    });
+    hangs.forEach(renderHang);
+  }
+
+  Promise.all([
+    fetch('/assets/graphics/art.json').then((r) => r.json()).catch(() => null),
+    fetch('/assets/graphics/rods.json').then((r) => r.json()).catch(() => ({})),
+    fetch('/assets/graphics/ornament.json').then((r) => r.json()).catch(() => null),
+  ]).then(([art, info, orn]) => {
+    ART = art;
+    rodInfo = info;
+    ornament = orn;
+    S = { ...DEFAULTS };
+    applySettings();
+    // Poll for the latest state. (A live event stream gets held back by some tunnels and proxies; polling always works.)
+    let last = '';
+    const poll = async () => {
+      try {
+        const text = await (await fetch('/state', { cache: 'no-store' })).text();
+        if (text !== last) { last = text; render(JSON.parse(text).view); }
+      } catch { /* try again on the next tick */ }
+      setTimeout(poll, 200);
+    };
+    poll();
+  });
+  document.fonts.ready.then(() => { sizeTitles(); });
+</script>
+</body>
+</html>

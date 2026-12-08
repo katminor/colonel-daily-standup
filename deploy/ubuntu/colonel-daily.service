@@ -1,0 +1,20 @@
+# /etc/systemd/system/colonel-daily.service
+# Replace USER and the folder. Then: sudo systemctl daemon-reload && sudo systemctl enable --now colonel-daily
+[Unit]
+Description=Colonel Daily (standup bot server)
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+User=USER
+WorkingDirectory=/home/USER/colonel-daily/standup-bot
+ExecStart=/usr/bin/node src/server.js
+Restart=always
+RestartSec=5
+# The bot reads its settings from .env in the working directory
+NoNewPrivileges=true
+ProtectSystem=full
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

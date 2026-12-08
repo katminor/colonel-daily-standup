@@ -1,0 +1,167 @@
+{
+  "_note": "Fixed, made-up roster used only by the tests. Not the real roster (that is data/roster.json, which is not committed).",
+  "teams": [
+    {
+      "name": "EPD",
+      "slug": "epd",
+      "people": [
+        {
+          "name": "Kat",
+          "full": "Kathryn Minor",
+          "email": "kat@example.com"
+        },
+        {
+          "name": "Maya",
+          "full": "Maya Nolan",
+          "email": "maya.nolan@example.com"
+        },
+        {
+          "name": "Sidney",
+          "full": "Sidney Lane",
+          "email": "sidney.lane@example.com"
+        },
+        {
+          "name": "Bruno",
+          "full": "Bruno Archibald",
+          "email": "bruno.archibald@example.com"
+        },
+        {
+          "name": "Dale",
+          "full": "Dale Rowe",
+          "email": "dale.rowe@example.com",
+          "aliases": [
+            "dee"
+          ]
+        },
+        {
+          "name": "Wes",
+          "full": "Wes Fenn",
+          "email": "wes.fenn@example.com"
+        },
+        {
+          "name": "Arlo",
+          "full": "Arlo Mills",
+          "email": "arlo.mills@example.com"
+        },
+        {
+          "name": "Nate R",
+          "full": "Nate Ross",
+          "email": "nate.ross@example.com",
+          "aliases": [
+            "Nathaniel"
+          ]
+        },
+        {
+          "name": "Dex",
+          "full": "Dexter Marsh",
+          "email": "dexter.marsh@example.com"
+        },
+        {
+          "name": "Sid",
+          "full": "Sidney Archer",
+          "email": "sidney.archer@example.com"
+        }
+      ]
+    },
+    {
+      "name": "Leadership",
+      "slug": "leadership",
+      "people": [
+        {
+          "name": "Nate M",
+          "full": "Nate Moore",
+          "email": "nate.moore@example.com"
+        },
+        {
+          "name": "Zora",
+          "full": "Zora Jones",
+          "email": "zora.jones@example.com",
+          "aliases": [
+            "z"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "RevOps",
+      "slug": "revops",
+      "people": [
+        {
+          "name": "Jenny",
+          "full": "Jenny Alder",
+          "email": "jenny.alder@example.com",
+          "zoomNames": [
+            "Jenny's iPhone"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Marketing",
+      "slug": "marketing",
+      "people": [
+        {
+          "name": "Alma",
+          "full": "Alma Vance",
+          "email": "alma.vance@example.com"
+        },
+        {
+          "name": "Jenn",
+          "full": "Jenn Carter",
+          "email": "jenn.carter@example.com"
+        },
+        {
+          "name": "Ava",
+          "full": "Ava Brooks",
+          "email": "ava.brooks@example.com"
+        }
+      ]
+    },
+    {
+      "name": "Sales",
+      "slug": "sales",
+      "people": [
+        {
+          "name": "Hazel",
+          "full": "Hazel Burke",
+          "email": "hazel.burke@example.com"
+        },
+        {
+          "name": "Kathy",
+          "full": "Kathleen Fox",
+          "email": "kathleen.fox@example.com"
+        }
+      ]
+    },
+    {
+      "name": "Customer Success",
+      "slug": "customer-success",
+      "people": [
+        {
+          "name": "Hana",
+          "full": "Hana Hale-Grant",
+          "email": "hana.halegrant@example.com"
+        },
+        {
+          "name": "Jonas",
+          "full": "Jonas Perez Vale",
+          "email": "jonas.perez.vale@example.com"
+        }
+      ]
+    }
+  ],
+  "office": {
+    "name": "The Office",
+    "slug": "the-office"
+  },
+  "notetakerPatterns": [
+    "fathom",
+    "sybill",
+    "notetaker",
+    "note taker",
+    "otter",
+    "read\\.ai",
+    "fireflies",
+    "\\bai\\b"
+  ]
+}

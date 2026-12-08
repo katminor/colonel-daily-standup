@@ -1,0 +1,22 @@
+# For the Ubuntu server. Use with Attendee's dev.docker-compose.yaml (see UBUNTU-SETUP.md).
+# Unlike the Mac override: Attendee's sandbox is left on (a patched seccomp profile, not seccomp=unconfined).
+# dns: with Tailscale Funnel, containers on the same server must resolve the public address from public DNS. Through the
+# server's own resolver, the .ts.net name points at the server's private Tailscale IP, where Funnel refuses the connection.
+services:
+  attendee-app-local:
+    restart: unless-stopped
+    dns: [1.1.1.1, 8.8.8.8]
+    ports: !override
+      - "127.0.0.1:8000:8000"   # this machine only; reach the web page over an SSH tunnel
+  attendee-worker-local:
+    restart: unless-stopped
+    dns: [1.1.1.1, 8.8.8.8]
+  attendee-scheduler-local:
+    restart: unless-stopped
+    dns: [1.1.1.1, 8.8.8.8]
+  attendee-webpage-streamer-local:
+    restart: unless-stopped      # it exits after each bot; this brings it back for the next one
+    dns: [1.1.1.1, 8.8.8.8]
+    ports: !reset []             # the worker reaches it over Docker's private network
+    security_opt: !override      # Attendee's profile plus the few calls newer Docker needs (made by fix-seccomp.py)
+      - seccomp=./bots/web_bot_adapter/chrome_seccomp.server.json

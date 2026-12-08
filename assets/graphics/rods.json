@@ -1,0 +1,32 @@
+{
+  "blue": {
+    "closedOffset": 89.5,
+    "width": 569,
+    "height": 97
+  },
+  "green": {
+    "closedOffset": 89.5,
+    "width": 569,
+    "height": 97
+  },
+  "orange": {
+    "closedOffset": 88.3,
+    "width": 569,
+    "height": 96
+  },
+  "purple": {
+    "closedOffset": 88.3,
+    "width": 569,
+    "height": 96
+  },
+  "lavender": {
+    "closedOffset": 88.3,
+    "width": 569,
+    "height": 96
+  },
+  "red": {
+    "closedOffset": 88.3,
+    "width": 569,
+    "height": 96
+  }
+}

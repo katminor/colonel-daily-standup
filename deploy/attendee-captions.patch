@@ -1,0 +1,21 @@
+diff --git a/bots/bot_controller/closed_caption_manager.py b/bots/bot_controller/closed_caption_manager.py
+index e165faa..a4996df 100644
+--- a/bots/bot_controller/closed_caption_manager.py
++++ b/bots/bot_controller/closed_caption_manager.py
+@@ -18,6 +18,16 @@ class CaptionEntry:
+         self.modified_at = datetime.utcnow()
+ 
+     def should_upsert_to_db(self, should_flush=False) -> bool:
++        # LOCAL PATCH (standup bot): send a caption line again about once a second while it is still growing, instead of
++        # only when Zoom marks it final (which can be 15+ seconds into a long sentence). The tracker needs to hear
++        # "this person has been talking for 3 seconds" while they are still talking.
++        if self.last_upsert_to_db_at is None:
++            return should_flush or bool(self.caption_data.get("isFinal")) or ((datetime.utcnow() - self.created_at) > timedelta(seconds=0.7))
++        if self.modified_at <= self.last_upsert_to_db_at:
++            return False
++        return should_flush or bool(self.caption_data.get("isFinal")) or ((datetime.utcnow() - self.last_upsert_to_db_at) >= timedelta(seconds=1))
++
++    def _original_should_upsert_to_db(self, should_flush=False) -> bool:
+         if self.only_save_final_captions:
+             if not self.caption_data.get("isFinal") and not should_flush:
+                 return False

@@ -1,0 +1,10 @@
+.env
+.env.*
+!.env.example
+node_modules/
+.DS_Store
+.claude/
+data/roster.json
+data/state.json
+data/previous-names.json
+data/guests.json

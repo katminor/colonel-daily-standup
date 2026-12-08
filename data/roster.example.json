@@ -1,0 +1,20 @@
+{
+  "_note": "Copy to roster.json and fill in your own team. name = what the tracker shows. full = legal first + last name (a Zoom name like 'Riley Example' or 'Riley E. Example' both match). aliases = other first names someone might use in Zoom. zoomNames = full Zoom display names that don't start with the person's first name.",
+  "teams": [
+    {
+      "name": "Engineering",
+      "slug": "engineering",
+      "people": [
+        { "name": "Riley", "full": "Riley Example", "email": "riley@example.com", "aliases": ["Ri"] },
+        { "name": "Robin", "full": "Robin Sample", "email": "robin@example.com", "zoomNames": ["Robin's iPhone"] }
+      ]
+    },
+    {
+      "name": "Sales",
+      "slug": "sales",
+      "people": [
+        { "name": "Jo", "full": "Joanne Placeholder", "email": "jo@example.com" }
+      ]
+    }
+  ]
+}

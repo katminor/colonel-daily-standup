@@ -1,0 +1,165 @@
+{
+  "_how_to_edit": "The bot posts: {greeting}, {group name}! {statement}.   For example: Good morning, gang! Let's get this bread. Each morning it picks one from each list and won't repeat one until it has used them all. Don't type the comma, the ! or the . yourself. If a phrase has a quote mark inside it, write it as \\\" instead.",
+
+  "greetings": [
+    "Good morning",
+
+    "Rise and shine",
+
+    "Happy daily",
+
+    "Top of the morning",
+
+    "Welcome to the daily",
+
+    "Ahoy",
+
+    "Another day, another daily",
+
+    "It’s daily o’clock",
+
+    "The daily awaits",
+
+    "Saddle up for the daily",
+
+    "All hands on deck for the daily",
+
+    "Hear ye hear ye",
+
+    "The prophecy (the daily) has begun",
+
+    "The daily has begun",
+
+    "BEHOLD: The daily",
+
+    "The council convenes",
+
+    "Welcome to the thunderdome"
+  ],
+
+  "groupNames": [
+    "team",
+
+    "superstars",
+
+    "gang",
+
+    "friends",
+
+    "crew",
+
+    "all",
+
+    "everyone",
+
+    "y'all",
+
+    "squad",
+
+    "legends",
+
+    "dream team",
+
+    "gremlins",
+
+    "coworkers (affectionately)",
+
+    "ghost tour lovers",
+
+    "space cowboys",
+
+    "big dawgs"
+  ],
+
+  "statements": [
+    "Let's get this bread",
+
+    "Small steps, big wins",
+
+    "Today's a great day to ship something",
+
+    "Let’s make today a good one",
+
+    "Let’s pop off",
+
+    "Today, we conquer",
+
+    "Let’s make some magic happen",
+
+    "Let’s make it count",
+
+    "Today, we make it happen",
+
+    "We’ve got this",
+
+    "Let’s do something mildly heroic in the name of pipeline",
+
+    "Let’s roll for initiative",
+
+    "It's time to d-d-d-d-duel"
+  ],
+
+  "_more_messages": "Two more messages mix the same way. When the daily starts: {dailyStarting}! {trackerPhrases}. When the last person has gone: {dailyFinishing}! {compliments}, {a group name from groupNames}.",
+
+  "dailyStarting": [
+    "Daily's on",
+    "And we're off",
+    "And we're live",
+    "Let's do this",
+    "Let's get started",
+    "Let's roll",
+    "Let's get this show on the road",
+    "Let's get this party started",
+    "The daily begins",
+    "The daily is afoot",
+    "The daily is a go",
+    "Lights, camera, daily"
+  ],
+
+  "trackerPhrases": [
+    "Starting the tracker now",
+    "Summoning the tracker",
+    "Starting the tracker, please wait",
+    "Starting the tracker, please be patient",
+    "Starting the tracker, please hold",
+    "Tracker incoming",
+    "Tracker is on its way",
+    "Tracker is starting, please wait",
+    "Tracker is starting, please be patient",
+    "Tracker is starting, please hold"
+  ],
+
+  "dailyFinishing": [
+    "That's everyone",
+    "And that’s a wrap",
+    "And that’s all she wrote",
+    "And that’s all folks",
+    "And that’s all for today",
+    "And that’s all for now",
+    "And that’s all for this daily",
+    "And that’s all for this morning",
+    "That’s the whole crew",
+    "That’s the whole gang",
+    "That’s the whole team",
+    "That’s the whole squad",
+    "That’s the whole group",
+    "That’s the whole party",
+    "We made it through"
+  ],
+
+  "compliments": [
+    "Nice daily",
+    "Solid daily",
+    "Great daily",
+    "Good daily",
+    "Awesome daily",
+    "Fantastic daily",
+    "Excellent daily",
+    "Superb daily",
+    "Great work",
+    "Nice work",
+    "Solid work",
+    "Good work",
+    "Beautifully done"
+  ]
+}
